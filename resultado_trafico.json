@@ -1,0 +1,12 @@
+{
+    "duracion_video_segundos": 20,
+    "vehiculos_totales": 1,
+    "vehiculos": [
+        {
+            "id": 5,
+            "tipo": "pesado",
+            "clase": "bus",
+            "velocidad_media_km_h": 200.0
+        }
+    ]
+}

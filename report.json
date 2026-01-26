@@ -1,0 +1,49 @@
+{
+    "video_info": {
+        "duration_analyzed_seconds": 20,
+        "fps": 30.0,
+        "total_vehicles_detected": 5
+    },
+    "vehicles": [
+        {
+            "vehicle_id": 2,
+            "vehicle_type": "car",
+            "category": "ligero",
+            "average_speed_kmh": 1262.9059943021603,
+            "max_speed_kmh": 1385.6759430180111,
+            "frames_detected": 3
+        },
+        {
+            "vehicle_id": 3,
+            "vehicle_type": "car",
+            "category": "ligero",
+            "average_speed_kmh": 2348.4958849048717,
+            "max_speed_kmh": 2669.4540342696864,
+            "frames_detected": 4
+        },
+        {
+            "vehicle_id": 5,
+            "vehicle_type": "car",
+            "category": "ligero",
+            "average_speed_kmh": 2130.0515793966388,
+            "max_speed_kmh": 2308.7658301731954,
+            "frames_detected": 4
+        },
+        {
+            "vehicle_id": 6,
+            "vehicle_type": "car",
+            "category": "ligero",
+            "average_speed_kmh": 1726.2916863101925,
+            "max_speed_kmh": 2574.367202744727,
+            "frames_detected": 7
+        },
+        {
+            "vehicle_id": 7,
+            "vehicle_type": "car",
+            "category": "ligero",
+            "average_speed_kmh": 1976.2283421049713,
+            "max_speed_kmh": 2214.3779508190332,
+            "frames_detected": 3
+        }
+    ]
+}
