@@ -30,11 +30,20 @@ def calibrar_meter_per_pixel(video_path, metros_reales=3.5):
                 cv2.line(frame, puntos[0], puntos[1], (255, 0, 0), 2)
                 cv2.putText(frame, f"{metros_reales}m", ((puntos[0][0]+puntos[1][0])//2, (puntos[0][1]+puntos[1][1])//2),
                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,0,0), 2)
-            cv2.imshow("CALIBRAR: 2 clics", frame)
+            cv2.imshow("CALIBRAR ANCHO CARRIL", frame)
+            cv2.waitKey(3000)  # ← 3 SEGUNDOS
    
-    cv2.namedWindow("CALIBRAR: 2 clics")
-    cv2.setMouseCallback("CALIBRAR: 2 clics", click_event)
-    cv2.imshow("CALIBRAR: 2 clics", frame)
+    cv2.namedWindow("CALIBRAR ANCHO CARRIL")
+
+    cv2.setMouseCallback("CALIBRAR ANCHO CARRIL", click_event)
+    # GLOBO INFO
+    cv2.rectangle(frame, (20, 30), (frame.shape[1]-20, 160), (0,0,0), -1)  # Fondo negro
+    cv2.rectangle(frame, (20, 30), (frame.shape[1]-20, 160), (0,255,255), 3)  # Borde amarillo
+    cv2.putText(frame, "CALIBRAR ANCHO DEL CARRIL", (60, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0,255,255), 2)
+    cv2.putText(frame, "Haz 2 clics sobre las lineas que delimitan un carril", (60, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
+    cv2.putText(frame, f"para medir su ancho real. Distancia real= {metros_reales}m", (60, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
+    cv2.putText(frame, "Despues, esperar 3 segundos", (60, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0,255,0), 2)
+    cv2.imshow("CALIBRAR ANCHO CARRIL", frame)
    
     print(f"HAZ 2 CLICS en puntos que estén a {metros_reales} metros")
     while len(puntos) < 2:
@@ -43,7 +52,6 @@ def calibrar_meter_per_pixel(video_path, metros_reales=3.5):
 
     dist_pix = np.hypot(puntos[1][0]-puntos[0][0], puntos[1][1]-puntos[0][1])
     meter_per_pixel = metros_reales / dist_pix
-    print(f"✅ meter_per_pixel = {meter_per_pixel:.6f}")
     return meter_per_pixel
 
 def calibrar_lineas(video_path):
@@ -76,19 +84,30 @@ def calibrar_lineas(video_path):
                     cv2.putText(frame, "L2 OK", (line2_puntos[0][0], line2_puntos[0][1]-10),
                                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,255), 2)
                     lines_dibujadas = True
-        
-        cv2.imshow("CALIBRAR LINEAS: 4 clics (2 verdes L1, 2 rojas L2)", frame)
+     
+        cv2.imshow("CALIBRAR LINEAS", frame)
+        cv2.waitKey(3000) 
+
+    cv2.namedWindow("CALIBRAR LINEAS")
+    cv2.setMouseCallback("CALIBRAR LINEAS", click_event)
+    # GLOBO INFO 
+    cv2.rectangle(frame, (20, 30), (frame.shape[1]-20, 180), (0,0,0), -1)  # Fondo negro
+    cv2.rectangle(frame, (20, 30), (frame.shape[1]-20, 180), (0,255,255), 3)  # Borde amarillo
     
-    cv2.namedWindow("CALIBRAR LINEAS: 4 clics (2 verdes L1, 2 rojas L2)")
-    cv2.setMouseCallback("CALIBRAR LINEAS: 4 clics (2 verdes L1, 2 rojas L2)", click_event)
-    cv2.imshow("CALIBRAR LINEAS: 4 clics (2 verdes L1, 2 rojas L2)", frame)
+    cv2.putText(frame, "CALIBRAR ZONA DE AFORO", (60, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0,255,255), 2)
+    cv2.putText(frame, "Dibuja 2 lineas que crucen toda la carretera, ", (60, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
+    cv2.putText(frame, "haciendo click en cada extremo para hacer las lineas", (60, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
+    cv2.putText(frame, "Se contaran los coches que crucen entre esas lineas", (60, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
+    cv2.putText(frame, "Despues, esperar 3 segundos", (60, 175), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0,255,0), 2)
+  
+    cv2.imshow("CALIBRAR LINEAS", frame)
     
-    print("🎯 4 CLICS: L1 inicio→fin (VERDE), L2 inicio→fin (ROJO)")
     while not lines_dibujadas:
         cv2.waitKey(1)
     cv2.destroyAllWindows()
     
     return line1_puntos, line2_puntos
+
 def crear_zona_entre_lineas(line1_puntos, line2_puntos):
     """Crea polígono ESPACIO entre L1 y L2 (verticales/diagonales)"""
     p1 = line1_puntos[0]  # L1 inicio
@@ -102,26 +121,26 @@ def punto_en_zona(cx, cy, zona):
     return cv2.pointPolygonTest(np.array(zona, dtype=np.int32), 
                                (int(cx), int(cy)), False) >= 0
 
-def procesar_video_trafico(video_path, output_json="trafico.json", output_video=None):
+def procesar_video_trafico(video_path, output_json="trafico.json", output_video=None, max_segundos=20):
     """
     2 LÍNEAS CALIBRADAS por el usuario con clics - ZONA ENTRE LÍNEAS
     """
     # === 1. CALIBRAR LINEAS + METER/PIXEL ===
-    print("🎯 CALIBRANDO LÍNEAS...")
     line1_puntos, line2_puntos = calibrar_lineas(video_path)
-    METER_PER_PIXEL = calibrar_meter_per_pixel(video_path, metros_reales=5.0)
-    
-    print(f"✅ L1: {line1_puntos} | L2: {line2_puntos} | m/pix: {METER_PER_PIXEL:.6f}")
+    METER_PER_PIXEL = calibrar_meter_per_pixel(video_path, metros_reales=3.5)
     zona_trafico = crear_zona_entre_lineas(line1_puntos, line2_puntos)  # ← ZONA
 
     # === 2. MODELO Y VÍDEO ===
-    model = YOLO("yolo26n.pt")
+    model = YOLO("yolov8s.pt")
     model.fuse()
     
     cap = cv2.VideoCapture(video_path)
     w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = cap.get(cv2.CAP_PROP_FPS)
-    
+    ####PARA TESTEAR, BORRAR LUEGO#####
+    # NUEVO: Límite de frames para max_segundos
+    max_frames = int(fps * max_segundos)
+    ####################################    
     video_writer = None
     if output_video:
         video_writer = cv2.VideoWriter(output_video, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
@@ -136,6 +155,8 @@ def procesar_video_trafico(video_path, output_json="trafico.json", output_video=
     while cap.isOpened():
         ret, frame = cap.read()
         if not ret:
+            break
+        if frame_idx >= max_frames:
             break
 
         results = model.track(frame, persist=True, conf=0.35, imgsz=416, verbose=False)
@@ -157,10 +178,6 @@ def procesar_video_trafico(video_path, output_json="trafico.json", output_video=
                 x1, y1, x2, y2 = box
                 cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
                 nombre = model.names[int(cls)]
-
-                # DEBUG primeros frames
-                if frame_idx < 50:
-                    print(f"🚀 F{frame_idx:2d} ID={track_id} {nombre} Y={cy:.0f}")
 
                 if track_id not in history:
                     history[track_id] = deque(maxlen=10)
@@ -202,8 +219,6 @@ def procesar_video_trafico(video_path, output_json="trafico.json", output_video=
             video_writer.write(annotated)
 
         frame_idx += 1
-        if frame_idx % 100 == 0:
-            print(f"Frame {frame_idx}, eventos: {len(events)}")
 
     # JSON FINAL
     cap.release()
@@ -213,6 +228,10 @@ def procesar_video_trafico(video_path, output_json="trafico.json", output_video=
     events_final = {}
     for event in events:
         track_id = event["track_id"]
+        
+        if event["clase_nombre"] == "person":
+            continue
+    
         if track_id not in events_final or event["velocidad_kmh"] > events_final[track_id]["velocidad_kmh"]:
             events_final[track_id] = event
 
@@ -241,17 +260,19 @@ def procesar_video_trafico(video_path, output_json="trafico.json", output_video=
     return resultado
 
 # === USO ===
+# === USO MÚLTIPLES VÍDEOS ===
 if __name__ == "__main__":
-    video_path = "videos/VID_20180221_072505.mp4"  # Tu vídeo
+    # Lista de videos
+    videos = ["videos/trafico.mp4", "videos/GOPR0050.mp4"]
     
-    # Procesar (guarda JSON + video opcional)
-    resultado = procesar_video_trafico(
-        video_path=video_path,
-        output_json="aforo_velocidades.json",
-        output_video="salida_anotada.mp4",
-    )
-    
-    # Para múltiples vídeos:
-    # videos = ["vid1.mp4", "vid2.mp4", "vid3.mp4"]
-    # for i, vid in enumerate(videos):
-    #     procesar_video_trafico(vid, f"resultado_{i}.json")
+    for i, video_path in enumerate(videos, 1):
+        print(f"\n🚗 PROCESANDO VIDEO {i}/{len(videos)}: {video_path}")
+        
+        resultado = procesar_video_trafico(
+            video_path=video_path,
+            output_json=f"resultados/aforo_velocidades_{i}.json",
+            output_video=f"resultados/salida_anotada_{i}.mp4",
+            max_segundos=20
+        )
+    print("\n🎉 TODOS LOS VÍDEOS PROCESADOS!")
+
