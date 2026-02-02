@@ -14,11 +14,11 @@ def calibrar_meter_per_pixel(video_path, metros_reales=10.0):
         if event == cv2.EVENT_LBUTTONDOWN and len(puntos) < 2:
             puntos.append((x, y))
             cv2.circle(frame, (x, y), 8, (0, 0, 255), -1)
-            cv2.imshow("CALIBRAR: 2 clics (distancia real = {}m)".format(metros_reales), frame)
             if len(puntos) == 2:
                 cv2.line(frame, puntos[0], puntos[1], (255, 0, 0), 2)
                 cv2.putText(frame, f"{metros_reales}m", ((puntos[0][0]+puntos[1][0])//2, (puntos[0][1]+puntos[1][1])//2),
                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,0,0), 2)
+            cv2.imshow("CALIBRAR: 2 clics (distancia real = {}m)".format(metros_reales), frame)
    
     cv2.namedWindow("CALIBRAR: 2 clics (distancia real = {}m)".format(metros_reales))
     cv2.setMouseCallback("CALIBRAR: 2 clics (distancia real = {}m)".format(metros_reales), click_event)
@@ -95,8 +95,8 @@ while cap.isOpened():
     # TU LÍNEA ESPECÍFICA (amarilla, gruesa)
     cv2.line(annotated, (0, LINE_Y), (w, LINE_Y), (0, 255, 255), 4)
     
-    for track in results.tracks:
-        x1, y1, x2, y2 = track.box
+    for track in results.output:
+        x1, y1, x2, y2 = track["box"]
         center_y = (y1 + y2) // 2
     
         # Verifica si el centro cruza la línea de medición
