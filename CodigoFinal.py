@@ -207,7 +207,7 @@ def dibujar_poligonos(video_path, titulo_ventana="CALIBRAR ZONA DE AFORO"):
 
     while True:
         key = cv2.waitKey(1) & 0xFF
-        if key in (13, 10):  # ENTER
+        if key in (13, 10):
             break
 
     cv2.destroyAllWindows()
@@ -221,6 +221,7 @@ def dibujar_poligonos(video_path, titulo_ventana="CALIBRAR ZONA DE AFORO"):
 def punto_en_poligono(x, y, poligono):
     pts = np.array(poligono, dtype=np.int32)
     return cv2.pointPolygonTest(pts, (x, y), False) >= 0
+
 
 def punto_entre_lineas(cx, cy, linea1, linea2):
     # Extraemos las coordenadas Y de cada línea
@@ -236,7 +237,7 @@ def punto_entre_lineas(cx, cy, linea1, linea2):
 
 
 def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, output_video=None, max_segundos=20):
-    # === 1. CALIBRAR LINEAS + METER/PIXEL ===
+    # === 1.CALIBRACIÓN ===
     linea1, linea2, poligono_carretera = dibujar_poligonos(video_path)
     zona_trafico = (linea1, linea2)
     H, scale_x, scale_y = calibrar_homografia(video_path, ancho_lineas, ancho_carril)
@@ -385,20 +386,7 @@ def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, 
     cap.release()
     if video_writer:
         video_writer.release()
-    # POST-PROCESADO: 1 por track_id con velocidad máxima
-    # events_final = {}
-    # for event in events:
-    #     track_id = event["track_id"]
-    #
-    #     if event["clase_nombre"] == "person":
-    #         continue
-    #
-    #     if (
-    #             track_id not in events_final
-    #             or event["velocidad_kmh"] > events_final[track_id]["velocidad_kmh"]
-    #     ):
-    #         events_final[track_id] = event
-
+    # POST-PROCESADO: 1 por track_id con velocidad media
     vel_por_track = defaultdict(list)
     for event in events:
         if event["clase_nombre"] == "person":
@@ -408,7 +396,6 @@ def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, 
     events_final = {}
     for track_id, velocidades in vel_por_track.items():
         v_media = round(float(np.mean(velocidades)), 1)
-        # Tomo el PRIMER evento solo para copiar datos básicos
         base = next(e for e in events if e["track_id"] == track_id)
         base["velocidad_kmh"] = v_media
         events_final[track_id] = base
@@ -443,8 +430,6 @@ def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, 
     print(f"\n✅ TERMINADO! {len(events_filtrados)} vehículos")
     return resultado
 
-
-# === USO ===
 if __name__ == "__main__":
     path_video = sys.argv[1]
     lineas_discontinuas = float(sys.argv[2])
