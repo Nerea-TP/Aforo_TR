@@ -147,7 +147,6 @@ def procesar_video_rotonda(
             stabilized = frame.copy()
         else:
             prev_gray, stabilized = estabilizar_frame(prev_gray, gray, frame)
-            # Usar el frame estabilizado para TODO
         frame = stabilized
 
         results = model.track(
