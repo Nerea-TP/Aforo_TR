@@ -72,38 +72,6 @@ def centroide(poligono):
     cy = int(M["m01"] / M["m00"])
     return cx, cy
 
-
-def estabilizar_frame(prev_gray, curr_gray, prev_frame):
-    # Detectar puntos buenos en el frame anterior
-    prev_pts = cv2.goodFeaturesToTrack(prev_gray,
-                                       maxCorners=200,
-                                       qualityLevel=0.01,
-                                       minDistance=30,
-                                       blockSize=3)
-
-    if prev_pts is None:
-        return curr_gray, prev_frame  # no hay puntos, no estabilizamos
-
-    # Calcular flujo óptico
-    curr_pts, status, _ = cv2.calcOpticalFlowPyrLK(prev_gray, curr_gray, prev_pts, None)
-
-    # Filtrar puntos válidos
-    idx = np.where(status == 1)[0]
-    prev_pts = prev_pts[idx]
-    curr_pts = curr_pts[idx]
-
-    # Calcular transformación afín
-    m, _ = cv2.estimateAffinePartial2D(prev_pts, curr_pts)
-
-    if m is None:
-        return curr_gray, prev_frame
-
-    # Aplicar transformación al frame actual
-    stabilized = cv2.warpAffine(prev_frame, m, (prev_frame.shape[1], prev_frame.shape[0]))
-
-    return curr_gray, stabilized
-
-
 def procesar_video_rotonda(
         video_path,
         output_json,
@@ -132,22 +100,11 @@ def procesar_video_rotonda(
         )
 
     frame_idx = 0
-    prev_gray = None
-
     while cap.isOpened():
         ret, frame = cap.read()
         if not ret:
             break
         print(f"PROGRESS {frame_idx}/{max_frames}", flush=True)
-
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        # Estabilizar
-        if prev_gray is None:
-            prev_gray = gray
-            stabilized = frame.copy()
-        else:
-            prev_gray, stabilized = estabilizar_frame(prev_gray, gray, frame)
-        frame = stabilized
 
         results = model.track(
             frame,
