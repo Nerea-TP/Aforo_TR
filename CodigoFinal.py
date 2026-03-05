@@ -232,7 +232,7 @@ def punto_entre_lineas(cx, cy, linea1, linea2):
     return ymin <= cy <= ymax
 
 
-def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, output_video=None, max_segundos=306):
+def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, output_video=None):
     # === 1.CALIBRACIÓN ===
     linea1, linea2, poligono_carretera = dibujar_poligonos(video_path)
     zona_trafico = (linea1, linea2)
@@ -247,6 +247,7 @@ def procesar_video_trafico(video_path, ancho_lineas, ancho_carril, output_json, 
         cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
     )
     fps = cap.get(cv2.CAP_PROP_FPS)
+    max_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
     video_writer = None
     if output_video:
@@ -441,6 +442,5 @@ if __name__ == "__main__":
         ancho_carril=carril,
         output_json=str(json_salida),
         output_video=str(video_salida),
-        max_segundos=306,
     )
     print("\n🎉 TODOS LOS VÍDEOS PROCESADOS!")
